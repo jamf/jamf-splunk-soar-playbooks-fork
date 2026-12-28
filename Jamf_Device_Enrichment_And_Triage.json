@@ -124,7 +124,7 @@
                     "errors": {},
                     "id": "13",
                     "type": "code",
-                    "userCode": "\n     # flatten whatever nesting collect2 produced into one clean string\n    def _flat(x):\n        out = []\n        if isinstance(x, (list, tuple)):\n            for i in x:\n                out.extend(_flat(i))\n        elif x not in (None, \"\"):\n            out.append(str(x))\n        return out\n\n    text = \"\\n\".join(_flat(run_device_enrichment_output_enrichment_summary))\n\n    phantom.add_note(\n        container=container,\n        note_type=\"general\",\n        title=\"Jamf Device Enrichment and Triage\",\n        content=text,\n        note_format=\"markdown\",\n    )\n\n",
+                    "userCode": "\n    # flatten whatever nesting collect2 produced into one clean string\n    def _flat(x):\n        out = []\n        if isinstance(x, (list, tuple)):\n            for i in x:\n                out.extend(_flat(i))\n        elif x not in (None, \"\"):\n            out.append(str(x))\n        return out\n\n    text = \"\\n\".join(_flat(run_device_enrichment_output_enrichment_summary))\n\n    phantom.add_note(\n        container=container,\n        note_type=\"general\",\n        title=\"Jamf Device Enrichment and Triage\",\n        content=text,\n        note_format=\"markdown\",\n    )\n\n",
                     "warnings": {},
                     "x": 900,
                     "y": 896
@@ -181,8 +181,8 @@
                             "pauseValue": 2
                         },
                         "playbookName": "Jamf_Device_Enrichment_Input",
-                        "playbookRepo": 2,
-                        "playbookRepoName": "jamf-soar-playbooks",
+                        "playbookRepo": 1,
+                        "playbookRepoName": "community",
                         "playbookType": "data",
                         "synchronous": true,
                         "type": "playbook"

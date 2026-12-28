@@ -432,15 +432,15 @@ def note_no_device(action=None, success=None, container=None, results=None, hand
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="Compliance drift - no device found",
-          content=(
-              "No Jamf device matched the serial from the event. "
-              "Playbook stopped; no correction or containment was attempted. "
-              "Verify the serial and re-run. "
-          ),
-          note_type="general",
-      )
+        container=container,
+        title="Compliance drift - no device found",
+        content=(
+            "No Jamf device matched the serial from the event. "
+            "Playbook stopped; no correction or containment was attempted. "
+            "Verify the serial and re-run. "
+        ),
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -465,15 +465,15 @@ def note_no_drift(action=None, success=None, container=None, results=None, handl
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="Compliance drift - no containment taken",
-          content=(
-              "The device is COMPLIANT, its state is UNKNOWN/None, there was no compliance data, "
-              "or the compliance read failed (e.g. 403). No containment was taken. "
-              "Open a manual review if drift is still suspected. "
-          ),
-          note_type="general",
-      )
+        container=container,
+        title="Compliance drift - no containment taken",
+        content=(
+            "The device is COMPLIANT, its state is UNKNOWN/None, there was no compliance data, "
+            "or the compliance read failed (e.g. 403). No containment was taken. "
+            "Open a manual review if drift is still suspected. "
+        ),
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -532,15 +532,15 @@ def note_containment_failed(action=None, success=None, container=None, results=N
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="Compliance drift - containment did not succeed",
-          content=(
-              "Quarantine and/or lock did not report success (a failure, or a queued MDM command "
-              "on an offline device). The device may be UNCONTAINED. "
-              "Manual review required before any wipe; wipe prompt was NOT shown. "
-          ),
-          note_type="general",
-      )
+        container=container,
+        title="Compliance drift - containment did not succeed",
+        content=(
+            "Quarantine and/or lock did not report success (a failure, or a queued MDM command "
+            "on an offline device). The device may be UNCONTAINED. "
+            "Manual review required before any wipe; wipe prompt was NOT shown. "
+        ),
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -565,15 +565,15 @@ def note_wipe_declined(action=None, success=None, container=None, results=None, 
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="Compliance drift - wipe NOT approved",
-          content=(
-              "The analyst declined the wipe, or the approval prompt timed out. "
-              "The device remains quarantined + locked; no erase was performed. "
-              "Follow up manually. "
-          ),
-          note_type="general",
-      )
+        container=container,
+        title="Compliance drift - wipe NOT approved",
+        content=(
+            "The analyst declined the wipe, or the approval prompt timed out. "
+            "The device remains quarantined + locked; no erase was performed. "
+            "Follow up manually. "
+        ),
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -597,32 +597,39 @@ def note_wipe_outcome(action=None, success=None, container=None, results=None, h
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=["wipe_device:action_result.status", "wipe_device:action_result.message", "wipe_device:action_result.parameter.device_id"], action_results=results)
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "wipe_device:action_result.status",
+            "wipe_device:action_result.message",
+            "wipe_device:action_result.parameter.device_id",
+        ],
+        action_results=results,
+    )
     outcomes = [(r[2], r[0], r[1]) for r in rows if r] or [(None, None, "no wipe result was returned")]
     failed = [o for o in outcomes if o[1] != "success"]
 
     if not failed:
         phantom.add_note(
-              container=container,
-              title="Compliance drift - ERASE command queued",
-              content=(
-                  "An ERASE_DEVICE MDM command was QUEUED for the device (not a confirmed erase). "
-                  "The device wipes on its next check-in. "
-              ),
-              note_type="general",
-          )
+            container=container,
+            title="Compliance drift - ERASE command queued",
+            content=(
+                "An ERASE_DEVICE MDM command was QUEUED for the device (not a confirmed erase). "
+                "The device wipes on its next check-in. "
+            ),
+            note_type="general",
+        )
     else:
         lines = ["- device {}: {} ({})".format(d, s, m) for d, s, m in outcomes]
         phantom.add_note(
-              container=container,
-              title="Compliance drift - ERASE command NOT queued",
-              content=(
-                  "The wipe action returned an error - the ERASE command was NOT queued for every device. "
-                  "The device is still quarantined + locked. Manual intervention required.\n"
-                  + "\n".join(lines)
-              ),
-              note_type="general",
-          )
+            container=container,
+            title="Compliance drift - ERASE command NOT queued",
+            content=(
+                "The wipe action returned an error - the ERASE command was NOT queued for every device. "
+                "The device is still quarantined + locked. Manual intervention required.\n" + "\n".join(lines)
+            ),
+            note_type="general",
+        )
     ################################################################################
     ## Custom Code End
     ################################################################################
@@ -676,14 +683,14 @@ def note_no_serial(action=None, success=None, container=None, results=None, hand
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="Compliance drift - no serial on artifact",
-          content=(
-              "The triggering artifact carried no serialNumber, so no device could be resolved. "
-              "Playbook stopped; nothing was attempted. Map the event's serial to cef.serialNumber. "
-          ),
-          note_type="general",
-      )
+        container=container,
+        title="Compliance drift - no serial on artifact",
+        content=(
+            "The triggering artifact carried no serialNumber, so no device could be resolved. "
+            "Playbook stopped; nothing was attempted. Map the event's serial to cef.serialNumber. "
+        ),
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End

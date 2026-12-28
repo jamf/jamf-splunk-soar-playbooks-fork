@@ -103,10 +103,12 @@ def note_no_device(action=None, success=None, container=None, results=None, hand
     rows = phantom.collect2(container=container, datapath=["artifact:*.cef.deviceHostname"])
     host = rows[0][0] if rows and rows[0] and rows[0][0] else "unknown"
     phantom.add_note(
-        container=container, note_type="general",
+        container=container,
+        note_type="general",
         title="Malicious File Containment",
         content="No Jamf device found matching host **" + str(host) + "** — no action taken.",
-        note_format="markdown")
+        note_format="markdown",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -206,20 +208,32 @@ def note_not_contained(action=None, success=None, container=None, results=None, 
 
     rows = phantom.collect2(container=container, datapath=["artifact:*.cef.fileName"])
     fn = rows[0][0] if rows and rows[0] and rows[0][0] else "the flagged file"
-    st = phantom.collect2(container=container, datapath=["get_installed_apps:action_result.status"], action_results=results)
+    st = phantom.collect2(
+        container=container, datapath=["get_installed_apps:action_result.status"], action_results=results
+    )
     statuses = [str(r[0]).lower() if r and r[0] else "missing" for r in st]
     lookup_ok = bool(statuses) and all(s == "success" for s in statuses)
 
     if not lookup_ok:
-        phantom.add_note(container=container, note_type="general",
+        phantom.add_note(
+            container=container,
+            note_type="general",
             title="Malicious App Containment — Detection Inconclusive",
-            content="Could not confirm whether **" + str(fn) + "** is present — device app enumeration failed. **Device NOT contained.** Review manually.",
-            note_format="markdown")
+            content="Could not confirm whether **"
+            + str(fn)
+            + "** is present — device app enumeration failed. **Device NOT contained.** Review manually.",
+            note_format="markdown",
+        )
     else:
-        phantom.add_note(container=container, note_type="general",
+        phantom.add_note(
+            container=container,
+            note_type="general",
             title="Malicious File Containment — Detection",
-            content="Flagged file **" + str(fn) + "** was not found among the device's installed apps — no containment taken.",
-            note_format="markdown")
+            content="Flagged file **"
+            + str(fn)
+            + "** was not found among the device's installed apps — no containment taken.",
+            note_format="markdown",
+        )
     ################################################################################
     ## Custom Code End
     ################################################################################
@@ -258,18 +272,23 @@ def add_to_isolation_group(action=None, success=None, container=None, results=No
     ################################################################################
 
     ISOLATION_GROUP = "<your-isolation-group-id>"
-    rows = phantom.collect2(container=container, datapath=[
-        "find_mac_by_hostname:action_result.data.*.id",
-        "find_mac_by_hostname:action_result.data.*.type",
-        "find_mac_by_hostname:action_result.parameter.context.artifact_id"])
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_mac_by_hostname:action_result.data.*.id",
+            "find_mac_by_hostname:action_result.data.*.type",
+            "find_mac_by_hostname:action_result.parameter.context.artifact_id",
+        ],
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
         if did is None or str(did) in seen or str(dtype) != "computer":
             continue
         seen.add(str(did))
-        parameters.append({"device_type": dtype, "device_id": did,
-                           "group_id": ISOLATION_GROUP, "context": {"artifact_id": aid}})
+        parameters.append(
+            {"device_type": dtype, "device_id": did, "group_id": ISOLATION_GROUP, "context": {"artifact_id": aid}}
+        )
 
     ################################################################################
     ## Custom Code End
@@ -308,20 +327,31 @@ def lock_mac(action=None, success=None, container=None, results=None, handle=Non
     ################################################################################
 
     import secrets
-    rows = phantom.collect2(container=container, datapath=[
-        "find_mac_by_hostname:action_result.data.*.id",
-        "find_mac_by_hostname:action_result.data.*.type",
-        "find_mac_by_hostname:action_result.parameter.context.artifact_id"])
+
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_mac_by_hostname:action_result.data.*.id",
+            "find_mac_by_hostname:action_result.data.*.type",
+            "find_mac_by_hostname:action_result.parameter.context.artifact_id",
+        ],
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
         if did is None or str(did) in seen or str(dtype) != "computer":
             continue
         seen.add(str(did))
-        parameters.append({"device_type": dtype, "device_id": did,
-            "pin": str(100000 + secrets.randbelow(900000)),
-            "message": "This device has been isolated by security (detected malicious app). Contact IT.",
-            "phone_number": "<your-callback-number>", "context": {"artifact_id": aid}})
+        parameters.append(
+            {
+                "device_type": dtype,
+                "device_id": did,
+                "pin": str(100000 + secrets.randbelow(900000)),
+                "message": "This device has been isolated by security (detected malicious app). Contact IT.",
+                "phone_number": "<your-callback-number>",
+                "context": {"artifact_id": aid},
+            }
+        )
 
     ################################################################################
     ## Custom Code End
@@ -359,10 +389,14 @@ def send_blank_push(action=None, success=None, container=None, results=None, han
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=[
-        "find_mac_by_hostname:action_result.data.*.id",
-        "find_mac_by_hostname:action_result.data.*.type",
-        "find_mac_by_hostname:action_result.parameter.context.artifact_id"])
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_mac_by_hostname:action_result.data.*.id",
+            "find_mac_by_hostname:action_result.data.*.type",
+            "find_mac_by_hostname:action_result.parameter.context.artifact_id",
+        ],
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
@@ -408,13 +442,18 @@ def format_containment_results(action=None, success=None, container=None, result
     ## Custom Code Start
     ################################################################################
 
-    dev = phantom.collect2(container=container, datapath=[
-        "find_mac_by_hostname:action_result.data.*.id",
-        "find_mac_by_hostname:action_result.data.*.general.name"])
+    dev = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_mac_by_hostname:action_result.data.*.id",
+            "find_mac_by_hostname:action_result.data.*.general.name",
+        ],
+    )
     seen, devs = set(), []
     for r in dev:
         if r[0] is not None and str(r[0]) not in seen:
-            seen.add(str(r[0])); devs.append(r)
+            seen.add(str(r[0]))
+            devs.append(r)
 
     fr = phantom.collect2(container=container, datapath=["artifact:*.cef.fileName"])
     flagged_all = sorted({str(x[0]) for x in fr if x and x[0]})
@@ -423,23 +462,38 @@ def format_containment_results(action=None, success=None, container=None, result
     confirmed = sorted({f for f in flagged_all for a in app_names if f in a or a in f})
     flagged = ", ".join(confirmed) or "(none matched)"
 
-    hosts = {str(r[0]) for r in phantom.collect2(container=container, datapath=["artifact:*.cef.deviceHostname"]) if r and r[0]}
+    hosts = {
+        str(r[0])
+        for r in phantom.collect2(container=container, datapath=["artifact:*.cef.deviceHostname"])
+        if r and r[0]
+    }
     multi_warn = ""
     if len(hosts) > 1 or len(flagged_all) > 1:
-        multi_warn = ("\n\n> ⚠️ **Multiple detections in this container** (" + str(len(hosts))
-            + " host(s), " + str(len(flagged_all)) + " flagged file(s)). This playbook handles "
-            "**one detection per container** — review manually; the wipe step is blocked.")
+        multi_warn = (
+            "\n\n> ⚠️ **Multiple detections in this container** ("
+            + str(len(hosts))
+            + " host(s), "
+            + str(len(flagged_all))
+            + " flagged file(s)). This playbook handles "
+            "**one detection per container** — review manually; the wipe step is blocked."
+        )
 
     def _stat(a):
-        rows = phantom.collect2(container=container, datapath=[
-            a + ":action_result.parameter.device_id", a + ":action_result.status"])
+        rows = phantom.collect2(
+            container=container, datapath=[a + ":action_result.parameter.device_id", a + ":action_result.status"]
+        )
         return {str(x[0]): str(x[1]).lower() for x in rows if x and x[0] is not None}
+
     def _pin(did):
-        rows = phantom.collect2(container=container, datapath=[
-            "lock_mac:action_result.parameter.device_id", "lock_mac:action_result.parameter.pin"])
+        rows = phantom.collect2(
+            container=container,
+            datapath=["lock_mac:action_result.parameter.device_id", "lock_mac:action_result.parameter.pin"],
+        )
         m = {str(x[0]): x[1] for x in rows if x and x[0] is not None}
         return m.get(str(did))
+
     grp, lok, psh = _stat("add_to_isolation_group"), _stat("lock_mac"), _stat("send_blank_push")
+
     def mark(m, did):
         s = m.get(str(did))
         return "✅" if s == "success" else ("⚠️ FAILED" if s else "— not attempted")
@@ -450,12 +504,27 @@ def format_containment_results(action=None, success=None, container=None, result
         line = "  - Lock: " + mark(lok, did)
         if lok.get(str(did)) == "success" and _pin(did):
             line += "  (unlock PIN: " + str(_pin(did)) + ")"
-        blocks.append("**" + str(name) + "**  (id " + str(did) + ")\n"
-            + "  - Isolation group: " + mark(grp, did) + "\n"
-            + line + "\n  - Blank push: " + mark(psh, did))
-    summary = ("## Malicious App Containment\n\n**Flagged app:** " + flagged + multi_warn + "\n\n"
+        blocks.append(
+            "**"
+            + str(name)
+            + "**  (id "
+            + str(did)
+            + ")\n"
+            + "  - Isolation group: "
+            + mark(grp, did)
+            + "\n"
+            + line
+            + "\n  - Blank push: "
+            + mark(psh, did)
+        )
+    summary = (
+        "## Malicious App Containment\n\n**Flagged app:** "
+        + flagged
+        + multi_warn
+        + "\n\n"
         + ("\n\n".join(blocks) if blocks else "_No devices._")
-        + "\n\n_MDM actions are queued — they apply on the device's next check-in._")
+        + "\n\n_MDM actions are queued — they apply on the device's next check-in._"
+    )
     template = summary.replace("{", "{{").replace("}", "}}")
     parameters = []
 
@@ -484,6 +553,7 @@ def note_containment_results(action=None, success=None, container=None, results=
     ################################################################################
 
     text = phantom.get_format_data(name="format_containment_results")
+
     def _flat(x):
         out = []
         if isinstance(x, (list, tuple)):
@@ -492,8 +562,14 @@ def note_containment_results(action=None, success=None, container=None, results=
         elif x not in (None, ""):
             out.append(str(x))
         return out
-    phantom.add_note(container=container, note_type="general",
-        title="Malicious App Containment", content="\n".join(_flat(text)), note_format="markdown")
+
+    phantom.add_note(
+        container=container,
+        note_type="general",
+        title="Malicious App Containment",
+        content="\n".join(_flat(text)),
+        note_format="markdown",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -524,19 +600,29 @@ def format_wipe_prompt(action=None, success=None, container=None, results=None, 
     ## Custom Code Start
     ################################################################################
 
-    dev = phantom.collect2(container=container, datapath=[
-        "find_mac_by_hostname:action_result.data.*.general.name",
-        "find_mac_by_hostname:action_result.data.*.id"])
+    dev = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_mac_by_hostname:action_result.data.*.general.name",
+            "find_mac_by_hostname:action_result.data.*.id",
+        ],
+    )
     seen, names = set(), []
     for r in dev:
         did = r[1]
         if did is None or str(did) in seen:
             continue
-        seen.add(str(did)); names.append(str(r[0]) + " (id " + str(did) + ")")
+        seen.add(str(did))
+        names.append(str(r[0]) + " (id " + str(did) + ")")
     fr = phantom.collect2(container=container, datapath=["artifact:*.cef.fileName"])
     flg = ", ".join(sorted({str(x[0]) for x in fr if x and x[0]})) or "flagged app"
-    scope = ("A malicious app (" + flg + ") was confirmed on:\n" + "\n".join("• " + n for n in names)
-             + "\n\n⚠️ WIPE is IRREVERSIBLE.")
+    scope = (
+        "A malicious app ("
+        + flg
+        + ") was confirmed on:\n"
+        + "\n".join("• " + n for n in names)
+        + "\n\n⚠️ WIPE is IRREVERSIBLE."
+    )
     template = scope.replace("{", "{{").replace("}", "}}")
     parameters = []
 
@@ -649,17 +735,23 @@ def wipe_mac(action=None, success=None, container=None, results=None, handle=Non
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=[
-        "find_mac_by_hostname:action_result.data.*.id",
-        "find_mac_by_hostname:action_result.data.*.type",
-        "find_mac_by_hostname:action_result.parameter.context.artifact_id"])
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_mac_by_hostname:action_result.data.*.id",
+            "find_mac_by_hostname:action_result.data.*.type",
+            "find_mac_by_hostname:action_result.parameter.context.artifact_id",
+        ],
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
-        if did is None or str(did) in seen or str(dtype) != "computer":   # macOS-only
+        if did is None or str(did) in seen or str(dtype) != "computer":  # macOS-only
             continue
         seen.add(str(did))
-        parameters.append({"device_type": dtype, "device_id": did, "confirm": str(did), "context": {"artifact_id": aid}})
+        parameters.append(
+            {"device_type": dtype, "device_id": did, "confirm": str(did), "context": {"artifact_id": aid}}
+        )
 
     ################################################################################
     ## Custom Code End
@@ -682,10 +774,14 @@ def note_wipe_outcome(action=None, success=None, container=None, results=None, h
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=[
-        "wipe_mac:action_result.parameter.device_id",
-        "wipe_mac:action_result.status",
-        "wipe_mac:action_result.message"])
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "wipe_mac:action_result.parameter.device_id",
+            "wipe_mac:action_result.status",
+            "wipe_mac:action_result.message",
+        ],
+    )
     if not rows:
         body = "_Wipe not executed (no approval, or blocked — multiple detections)._"
     else:
@@ -698,8 +794,13 @@ def note_wipe_outcome(action=None, success=None, container=None, results=None, h
             icon = "✅ queued" if str(r[1]).lower() == "success" else "⚠️ FAILED"
             lines.append("- Device id " + str(did) + ": " + icon + (" — " + str(r[2]) if r[2] else ""))
         body = "## Wipe outcome\n\n" + "\n".join(lines)
-    phantom.add_note(container=container, note_type="general",
-        title="Malicious App Containment — Wipe Outcome", content=body, note_format="markdown")
+    phantom.add_note(
+        container=container,
+        note_type="general",
+        title="Malicious App Containment — Wipe Outcome",
+        content=body,
+        note_format="markdown",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -723,10 +824,13 @@ def note_wipe_not_approved(action=None, success=None, container=None, results=No
     ## Custom Code Start
     ################################################################################
 
-    phantom.add_note(container=container, note_type="general",
+    phantom.add_note(
+        container=container,
+        note_type="general",
         title="Malicious App Containment — Wipe Not Approved",
         content="Wipe not approved (analyst denied, or the prompt timed out) — device remains isolated + locked.",
-        note_format="markdown")
+        note_format="markdown",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -783,10 +887,15 @@ def note_wipe_blocked(action=None, success=None, container=None, results=None, h
 
     rows = phantom.collect2(container=container, datapath=["find_mac_by_hostname:action_result.summary.total"])
     n = rows[0][0] if rows and rows[0] else "multiple"
-    phantom.add_note(container=container, note_type="general",
+    phantom.add_note(
+        container=container,
+        note_type="general",
         title="Malicious App Containment — Wipe Blocked",
-        content="The hostname matched **" + str(n) + " devices** — too broad to safely offer an irreversible wipe. Device(s) remain contained (isolated + locked). Review and re-run against a specific device.",
-        note_format="markdown")
+        content="The hostname matched **"
+        + str(n)
+        + " devices** — too broad to safely offer an irreversible wipe. Device(s) remain contained (isolated + locked). Review and re-run against a specific device.",
+        note_format="markdown",
+    )
 
     ################################################################################
     ## Custom Code End

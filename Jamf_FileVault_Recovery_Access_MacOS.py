@@ -373,11 +373,28 @@ def note_step_outcomes(action=None, success=None, container=None, results=None, 
     ## Custom Code Start
     ################################################################################
 
-    fv = phantom.collect2(container=container, datapath=["get_filevault_key:action_result.status", "get_filevault_key:action_result.summary.key_present"], action_results=results)
-    rl = phantom.collect2(container=container, datapath=["set_recovery_lock:action_result.status"], action_results=results)
+    fv = phantom.collect2(
+        container=container,
+        datapath=["get_filevault_key:action_result.status", "get_filevault_key:action_result.summary.key_present"],
+        action_results=results,
+    )
+    rl = phantom.collect2(
+        container=container, datapath=["set_recovery_lock:action_result.status"], action_results=results
+    )
     lk = phantom.collect2(container=container, datapath=["lock_mac:action_result.status"], action_results=results)
-    cs = phantom.collect2(container=container, datapath=["get_compliance_status:action_result.status", "get_compliance_status:action_result.data.*.compliance_state"], action_results=results)
-    lu = phantom.collect2(container=container, datapath=["get_local_accounts:action_result.status", "get_local_accounts:action_result.summary.total"], action_results=results)
+    cs = phantom.collect2(
+        container=container,
+        datapath=[
+            "get_compliance_status:action_result.status",
+            "get_compliance_status:action_result.data.*.compliance_state",
+        ],
+        action_results=results,
+    )
+    lu = phantom.collect2(
+        container=container,
+        datapath=["get_local_accounts:action_result.status", "get_local_accounts:action_result.summary.total"],
+        action_results=results,
+    )
 
     fv_status = fv[0][0] if fv else None
     key_present = fv[0][1] if fv and len(fv[0]) > 1 else None
@@ -387,12 +404,20 @@ def note_step_outcomes(action=None, success=None, container=None, results=None, 
     cs_state = cs[0][1] if cs and len(cs[0]) > 1 else None
     lu_status = lu[0][0] if lu else None
     lu_total = lu[0][1] if lu and len(lu[0]) > 1 else None
-       
+
     lines = []
     if fv_status != "success" or key_present not in (True, "True", "true"):
-         lines.append("WARNING: a FileVault recovery key was NOT obtained (retrieval: {}, key escrowed: {}). Do NOT approve the wipe if the disk contents are still needed.".format(fv_status, key_present))
+        lines.append(
+            "WARNING: a FileVault recovery key was NOT obtained (retrieval: {}, key escrowed: {}). Do NOT approve the wipe if the disk contents are still needed.".format(
+                fv_status, key_present
+            )
+        )
     if rl_status != "success" or lock_status != "success":
-         lines.append("WARNING: securing the device did not fully succeed (set recovery lock: {}, lock device: {}). Review before approving the wipe.".format(rl_status, lock_status))
+        lines.append(
+            "WARNING: securing the device did not fully succeed (set recovery lock: {}, lock device: {}). Review before approving the wipe.".format(
+                rl_status, lock_status
+            )
+        )
 
     lines.append("FileVault recovery access - step outcomes:")
     lines.append("- FileVault recovery key retrieval: {} (key escrowed in Jamf: {})".format(fv_status, key_present))
@@ -402,9 +427,13 @@ def note_step_outcomes(action=None, success=None, container=None, results=None, 
     lines.append("- Lock device (queued): {}".format(lock_status))
     lines.append("The FileVault recovery key is sensitive and is intentionally NOT included here.")
     lines.append("TODO: replace this note with a notification to a restricted security channel.")
-      
-    phantom.add_note(container=container, title="FileVault recovery access - step outcomes", content="\n".join(lines), note_type="general")
 
+    phantom.add_note(
+        container=container,
+        title="FileVault recovery access - step outcomes",
+        content="\n".join(lines),
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -430,18 +459,24 @@ def note_wipe_not_approved(action=None, success=None, container=None, results=No
     ## Custom Code Start
     ################################################################################
 
-    resp = phantom.collect2(container=container, datapath=["approve_wipe:action_result.summary.responses.0"], action_results=results)
+    resp = phantom.collect2(
+        container=container, datapath=["approve_wipe:action_result.summary.responses.0"], action_results=results
+    )
     answer = resp[0][0] if resp and resp[0] else None
 
     if answer in (None, ""):
         title = "FileVault recovery - wipe prompt timed out"
-        content = ("The wipe approval prompt timed out with no response (treated as no-wipe). "
-                     "The device remains contained (recovery lock + device lock queued); no erase was performed. "
-                     "Re-run if a wipe is still required.")
+        content = (
+            "The wipe approval prompt timed out with no response (treated as no-wipe). "
+            "The device remains contained (recovery lock + device lock queued); no erase was performed. "
+            "Re-run if a wipe is still required."
+        )
     else:
-          title = "FileVault recovery - wipe denied"
-          content = ("The analyst declined the wipe at the approval prompt. "
-                     "The device remains contained (recovery lock + device lock queued); no erase was performed.")
+        title = "FileVault recovery - wipe denied"
+        content = (
+            "The analyst declined the wipe at the approval prompt. "
+            "The device remains contained (recovery lock + device lock queued); no erase was performed."
+        )
 
     phantom.add_note(container=container, title=title, content=content, note_type="general")
 
@@ -498,23 +533,27 @@ def note_no_device(action=None, success=None, container=None, results=None, hand
     ## Custom Code Start
     ################################################################################
 
-    
-    rows = phantom.collect2(container=container, datapath=["find_mac_by_serial:action_result.status"], action_results=results)
+    rows = phantom.collect2(
+        container=container, datapath=["find_mac_by_serial:action_result.status"], action_results=results
+    )
     lookup_status = rows[0][0] if rows and rows[0] else None
 
     if lookup_status == "success":
         title = "FileVault recovery - no device matched"
-        content = ("No Jamf device matched the provided serial number. "
-                     "No actions were taken. Verify the serial is correct and re-run.")
+        content = (
+            "No Jamf device matched the provided serial number. "
+            "No actions were taken. Verify the serial is correct and re-run."
+        )
     else:
-          title = "FileVault recovery - device lookup FAILED"
-          content = ("The 'get device by serial' lookup did not succeed (status: {}). "
-                     "No device was resolved and no actions were taken. This usually means a "
-                     "Jamf asset / credential / privilege problem, NOT a wrong serial - check "
-                     "the asset config and API role, then re-run.".format(lookup_status))
+        title = "FileVault recovery - device lookup FAILED"
+        content = (
+            "The 'get device by serial' lookup did not succeed (status: {}). "
+            "No device was resolved and no actions were taken. This usually means a "
+            "Jamf asset / credential / privilege problem, NOT a wrong serial - check "
+            "the asset config and API role, then re-run.".format(lookup_status)
+        )
 
     phantom.add_note(container=container, title=title, content=content, note_type="general")
-
 
     ################################################################################
     ## Custom Code End

@@ -84,11 +84,16 @@ def add_to_suspended_group(action=None, success=None, container=None, results=No
     ################################################################################
 
     COMPUTER_GROUP = "<your-computer-suspended-group-id>"
-    MOBILE_GROUP   = "<your-mobile-suspended-group-id>"
-    rows = phantom.collect2(container=container, datapath=[
-        "find_devices_by_username:action_result.data.*.id",
-        "find_devices_by_username:action_result.data.*.type",
-        "find_devices_by_username:action_result.parameter.context.artifact_id"], action_results=results)
+    MOBILE_GROUP = "<your-mobile-suspended-group-id>"
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_devices_by_username:action_result.data.*.id",
+            "find_devices_by_username:action_result.data.*.type",
+            "find_devices_by_username:action_result.parameter.context.artifact_id",
+        ],
+        action_results=results,
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
@@ -96,12 +101,7 @@ def add_to_suspended_group(action=None, success=None, container=None, results=No
             continue
         seen.add(str(did))
         gid = COMPUTER_GROUP if str(dtype) == "computer" else MOBILE_GROUP
-        parameters.append({
-            "device_type": dtype, 
-            "device_id": did, 
-            "group_id": gid,
-            "context": {"artifact_id": aid}
-        })
+        parameters.append({"device_type": dtype, "device_id": did, "group_id": gid, "context": {"artifact_id": aid}})
 
     ################################################################################
     ## Custom Code End
@@ -140,18 +140,22 @@ def send_blank_push(action=None, success=None, container=None, results=None, han
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=[
-        "find_devices_by_username:action_result.data.*.id",
-        "find_devices_by_username:action_result.data.*.type",
-        "find_devices_by_username:action_result.parameter.context.artifact_id"], action_results=results)
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_devices_by_username:action_result.data.*.id",
+            "find_devices_by_username:action_result.data.*.type",
+            "find_devices_by_username:action_result.parameter.context.artifact_id",
+        ],
+        action_results=results,
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
         if did is None or str(did) in seen:
             continue
         seen.add(str(did))
-        parameters.append({"device_type": dtype, "device_id": did,
-                           "context": {"artifact_id": aid}})
+        parameters.append({"device_type": dtype, "device_id": did, "context": {"artifact_id": aid}})
 
     ################################################################################
     ## Custom Code End
@@ -192,12 +196,17 @@ def lock_devices(action=None, success=None, container=None, results=None, handle
     ## Custom Code Start
     ################################################################################
 
-
     import secrets
-    rows = phantom.collect2(container=container, datapath=[
-        "find_devices_by_username:action_result.data.*.id",
-        "find_devices_by_username:action_result.data.*.type",
-        "find_devices_by_username:action_result.parameter.context.artifact_id"], action_results=results)
+
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_devices_by_username:action_result.data.*.id",
+            "find_devices_by_username:action_result.data.*.type",
+            "find_devices_by_username:action_result.parameter.context.artifact_id",
+        ],
+        action_results=results,
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
@@ -205,9 +214,11 @@ def lock_devices(action=None, success=None, container=None, results=None, handle
             continue
         seen.add(str(did))
         p = {
-            "device_type": dtype, "device_id": did,
-             "message": "This device has been locked by security. Contact IT.",
-             "phone_number": "<your-callback-number>", "context": {"artifact_id": aid}
+            "device_type": dtype,
+            "device_id": did,
+            "message": "This device has been locked by security. Contact IT.",
+            "phone_number": "<your-callback-number>",
+            "context": {"artifact_id": aid},
         }
         if str(dtype) == "computer":
             p["pin"] = str(100000 + secrets.randbelow(900000))
@@ -251,26 +262,37 @@ def format_containment_results(action=None, success=None, container=None, result
     ## Custom Code Start
     ################################################################################
 
-    dev_raw = phantom.collect2(container=container, datapath=[
-        "find_devices_by_username:action_result.data.*.id",
-        "find_devices_by_username:action_result.data.*.general.name",
-        "find_devices_by_username:action_result.data.*.type"])
+    dev_raw = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_devices_by_username:action_result.data.*.id",
+            "find_devices_by_username:action_result.data.*.general.name",
+            "find_devices_by_username:action_result.data.*.type",
+        ],
+    )
     seen, dev = set(), []
     for r in dev_raw:
         if r[0] is not None and str(r[0]) not in seen:
-            seen.add(str(r[0])); dev.append(r)
+            seen.add(str(r[0]))
+            dev.append(r)
 
     def _stat(action):
-        rows = phantom.collect2(container=container, datapath=[
-            action + ":action_result.parameter.device_id", action + ":action_result.status"])
+        rows = phantom.collect2(
+            container=container,
+            datapath=[action + ":action_result.parameter.device_id", action + ":action_result.status"],
+        )
         return {str(x[0]): str(x[1]).lower() for x in rows if x and x[0] is not None}
+
     def _pin(did):
-        rows = phantom.collect2(container=container, datapath=[
-            "lock_devices:action_result.parameter.device_id", "lock_devices:action_result.parameter.pin"])
+        rows = phantom.collect2(
+            container=container,
+            datapath=["lock_devices:action_result.parameter.device_id", "lock_devices:action_result.parameter.pin"],
+        )
         m = {str(x[0]): x[1] for x in rows if x and x[0] is not None}
         return m.get(str(did))
 
     grp, lok, psh = _stat("add_to_suspended_group"), _stat("lock_devices"), _stat("send_blank_push")
+
     def mark(m, did):
         s = m.get(str(did))
         return "✅" if s == "success" else ("⚠️ FAILED" if s else "— not attempted")
@@ -281,12 +303,26 @@ def format_containment_results(action=None, success=None, container=None, result
         line = "  - Lock: " + mark(lok, did)
         if lok.get(str(did)) == "success" and _pin(did):
             line += "  (unlock PIN: " + str(_pin(did)) + ")"
-        blocks.append("**" + str(name) + "**  (" + str(dtype) + ", id " + str(did) + ")\n"
-                      + "  - Quarantine group: " + mark(grp, did) + "\n"
-                      + line + "\n  - Blank push: " + mark(psh, did))
-    summary = ("## Compromised User — Containment\n\n"
-               + ("\n\n".join(blocks) if blocks else "_No devices resolved._")
-               + "\n\n_MDM actions are queued — they apply on the device's next check-in._")
+        blocks.append(
+            "**"
+            + str(name)
+            + "**  ("
+            + str(dtype)
+            + ", id "
+            + str(did)
+            + ")\n"
+            + "  - Quarantine group: "
+            + mark(grp, did)
+            + "\n"
+            + line
+            + "\n  - Blank push: "
+            + mark(psh, did)
+        )
+    summary = (
+        "## Compromised User — Containment\n\n"
+        + ("\n\n".join(blocks) if blocks else "_No devices resolved._")
+        + "\n\n_MDM actions are queued — they apply on the device's next check-in._"
+    )
     template = summary.replace("{", "{{").replace("}", "}}")
     parameters = []
 
@@ -448,21 +484,29 @@ def wipe_devices(action=None, success=None, container=None, results=None, handle
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=[
-        "find_devices_by_username:action_result.data.*.id",
-        "find_devices_by_username:action_result.data.*.type",
-        "find_devices_by_username:action_result.parameter.context.artifact_id"], action_results=results)
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_devices_by_username:action_result.data.*.id",
+            "find_devices_by_username:action_result.data.*.type",
+            "find_devices_by_username:action_result.parameter.context.artifact_id",
+        ],
+        action_results=results,
+    )
     seen, parameters = set(), []
     for r in rows:
         did, dtype, aid = r[0], r[1], r[2]
         if did is None or str(did) in seen:
             continue
         seen.add(str(did))
-        parameters.append({
-            "device_type": dtype, "device_id": did,
-            "confirm": str(did),          # connector requires confirm == device_id
-            "context": {"artifact_id": aid},
-        })
+        parameters.append(
+            {
+                "device_type": dtype,
+                "device_id": did,
+                "confirm": str(did),  # connector requires confirm == device_id
+                "context": {"artifact_id": aid},
+            }
+        )
 
     ################################################################################
     ## Custom Code End
@@ -581,11 +625,14 @@ def note_wipe_outcome(action=None, success=None, container=None, results=None, h
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=[
-        "wipe_devices:action_result.parameter.device_id",
-        "wipe_devices:action_result.status",
-        "wipe_devices:action_result.message"
-    ])
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "wipe_devices:action_result.parameter.device_id",
+            "wipe_devices:action_result.status",
+            "wipe_devices:action_result.message",
+        ],
+    )
     if not rows:
         body = "_Wipe was not executed._"
     else:
@@ -599,9 +646,13 @@ def note_wipe_outcome(action=None, success=None, container=None, results=None, h
             lines.append("- Device id " + str(did) + ": " + icon + (" — " + str(r[2]) if r[2] else ""))
         body = "## Wipe outcome\n\n" + "\n".join(lines)
     phantom.add_note(
-        container=container, note_type="general",
-        title="Compromised User — Wipe Outcome", content=body, note_format="markdown")
-    
+        container=container,
+        note_type="general",
+        title="Compromised User — Wipe Outcome",
+        content=body,
+        note_format="markdown",
+    )
+
     ################################################################################
     ## Custom Code End
     ################################################################################
@@ -629,13 +680,20 @@ def format_wipe_prompt(action=None, success=None, container=None, results=None, 
     ## Custom Code Start
     ################################################################################
 
-    ids = phantom.collect2(container=container, datapath=[
-        "find_devices_by_username:action_result.data.*.id",
-        "find_devices_by_username:action_result.data.*.general.name"])
+    ids = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_devices_by_username:action_result.data.*.id",
+            "find_devices_by_username:action_result.data.*.general.name",
+        ],
+    )
+
     def _stat(a):
-        rows = phantom.collect2(container=container, datapath=[
-            a + ":action_result.parameter.device_id", a + ":action_result.status"])
+        rows = phantom.collect2(
+            container=container, datapath=[a + ":action_result.parameter.device_id", a + ":action_result.status"]
+        )
         return {str(x[0]): str(x[1]).lower() for x in rows if x and x[0] is not None}
+
     grp, lok = _stat("add_to_suspended_group"), _stat("lock_devices")
     seen, lines = set(), []
     for r in ids:
@@ -645,12 +703,16 @@ def format_wipe_prompt(action=None, success=None, container=None, results=None, 
         seen.add(str(did))
         ok = grp.get(str(did)) == "success" and lok.get(str(did)) == "success"
         lines.append("• " + str(r[1]) + " (id " + str(did) + ")" + ("" if ok else "  ⚠️ NOT fully contained"))
-    scope = ("⚠️ You are about to WIPE ALL " + str(len(lines)) + " device(s) — IRREVERSIBLE:\n"
-             + "\n".join(lines)
-             + "\n\n(⚠️-flagged devices failed containment — review before wiping.)")
+    scope = (
+        "⚠️ You are about to WIPE ALL "
+        + str(len(lines))
+        + " device(s) — IRREVERSIBLE:\n"
+        + "\n".join(lines)
+        + "\n\n(⚠️-flagged devices failed containment — review before wiping.)"
+    )
     template = scope.replace("{", "{{").replace("}", "}}")
     parameters = []
-    
+
     ################################################################################
     ## Custom Code End
     ################################################################################

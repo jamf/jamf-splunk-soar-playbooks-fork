@@ -256,7 +256,7 @@
                     "errors": {},
                     "id": "11",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"IdP breach - bulk quarantine NOT approved\",\n          content=\"The analyst declined the bulk quarantine, or the approval prompt timed out. No containment was performed. Follow up manually if the breach is confirmed.\",\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"IdP breach - bulk quarantine NOT approved\",\n        content=\"The analyst declined the bulk quarantine, or the approval prompt timed out. No containment was performed. Follow up manually if the breach is confirmed.\",\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 1580,
                     "y": 1972
@@ -483,7 +483,7 @@
                     "errors": {},
                     "id": "15",
                     "type": "code",
-                    "userCode": "\n    # Build results from REAL per-action statuses (never report a failed contain as success).\n    # Full logic in the .py source of truth.\n    phantom.add_note(\n          container=container,\n          title=\"IdP breach - bulk quarantine results\",\n          content=\"Per-action success/failure counts for add-to-group, lock, and blank push.\",\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    # Build results from REAL per-action statuses (never report a failed contain as success).\n    # Full logic in the .py source of truth.\n    phantom.add_note(\n        container=container,\n        title=\"IdP breach - bulk quarantine results\",\n        content=\"Per-action success/failure counts for add-to-group, lock, and blank push.\",\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 1920,
                     "y": 1972
@@ -630,7 +630,7 @@
                     "errors": {},
                     "id": "4",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"IdP breach - no devices resolved\",\n          content=\"No Jamf devices resolved for the affected username(s), or the lookup failed. No containment was attempted. Check the usernames, and that the Jamf Account integration has the devices:read capability, then re-run.\",\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"IdP breach - no devices resolved\",\n        content=\"No Jamf devices resolved for the affected username(s), or the lookup failed. No containment was attempted. Check the usernames, and that the Jamf Account integration has the devices:read capability, then re-run.\",\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 900,
                     "y": 1972
@@ -719,7 +719,7 @@
                     "errors": {},
                     "id": "6",
                     "type": "code",
-                    "userCode": "\n    # Post a dry-run note listing every device (scope disclosure) and enforce the AGGREGATE\n    # batch cap (count > MAX_DEVICES -> note_batch_too_large, else -> approve). Full logic in the\n    # .py source of truth.\n    phantom.add_note(\n          container=container,\n          title=\"IdP breach - proposed quarantine (review before approving)\",\n          content=\"Lists every resolved device + compliance; a Yes quarantines ALL listed. Aborts if over the batch cap.\",\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    # Post a dry-run note listing every device (scope disclosure) and enforce the AGGREGATE\n    # batch cap (count > MAX_DEVICES -> note_batch_too_large, else -> approve). Full logic in the\n    # .py source of truth.\n    phantom.add_note(\n        container=container,\n        title=\"IdP breach - proposed quarantine (review before approving)\",\n        content=\"Lists every resolved device + compliance; a Yes quarantines ALL listed. Aborts if over the batch cap.\",\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 1580,
                     "y": 880
@@ -743,7 +743,7 @@
                     "errors": {},
                     "id": "8",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"IdP breach - batch too large, aborted\",\n          content=\"The affected device set exceeds the batch-size cap (MAX_DEVICES). Bulk quarantine was ABORTED and no containment was attempted, to prevent a runaway mass action. Re-scope the set, or raise the cap deliberately after review.\",\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"IdP breach - batch too large, aborted\",\n        content=\"The affected device set exceeds the batch-size cap (MAX_DEVICES). Bulk quarantine was ABORTED and no containment was attempted, to prevent a runaway mass action. Re-scope the set, or raise the cap deliberately after review.\",\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 1240,
                     "y": 1972

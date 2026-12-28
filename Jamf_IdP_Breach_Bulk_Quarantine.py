@@ -102,11 +102,11 @@ def note_no_devices(action=None, success=None, container=None, results=None, han
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="IdP breach - no devices resolved",
-          content="No Jamf devices resolved for the affected username(s), or the lookup failed. No containment was attempted. Check the usernames, and that the Jamf Account integration has the devices:read capability, then re-run.",
-          note_type="general",
-      )
+        container=container,
+        title="IdP breach - no devices resolved",
+        content="No Jamf devices resolved for the affected username(s), or the lookup failed. No containment was attempted. Check the usernames, and that the Jamf Account integration has the devices:read capability, then re-run.",
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -172,11 +172,11 @@ def build_quarantine_preview(action=None, success=None, container=None, results=
     # batch cap (count > MAX_DEVICES -> note_batch_too_large, else -> approve). Full logic in the
     # .py source of truth.
     phantom.add_note(
-          container=container,
-          title="IdP breach - proposed quarantine (review before approving)",
-          content="Lists every resolved device + compliance; a Yes quarantines ALL listed. Aborts if over the batch cap.",
-          note_type="general",
-      )
+        container=container,
+        title="IdP breach - proposed quarantine (review before approving)",
+        content="Lists every resolved device + compliance; a Yes quarantines ALL listed. Aborts if over the batch cap.",
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -204,11 +204,11 @@ def note_batch_too_large(action=None, success=None, container=None, results=None
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="IdP breach - batch too large, aborted",
-          content="The affected device set exceeds the batch-size cap (MAX_DEVICES). Bulk quarantine was ABORTED and no containment was attempted, to prevent a runaway mass action. Re-scope the set, or raise the cap deliberately after review.",
-          note_type="general",
-      )
+        container=container,
+        title="IdP breach - batch too large, aborted",
+        content="The affected device set exceeds the batch-size cap (MAX_DEVICES). Bulk quarantine was ABORTED and no containment was attempted, to prevent a runaway mass action. Re-scope the set, or raise the cap deliberately after review.",
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -302,11 +302,11 @@ def note_not_approved(action=None, success=None, container=None, results=None, h
     ################################################################################
 
     phantom.add_note(
-          container=container,
-          title="IdP breach - bulk quarantine NOT approved",
-          content="The analyst declined the bulk quarantine, or the approval prompt timed out. No containment was performed. Follow up manually if the breach is confirmed.",
-          note_type="general",
-      )
+        container=container,
+        title="IdP breach - bulk quarantine NOT approved",
+        content="The analyst declined the bulk quarantine, or the approval prompt timed out. No containment was performed. Follow up manually if the breach is confirmed.",
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End
@@ -451,11 +451,11 @@ def report_results(action=None, success=None, container=None, results=None, hand
     # Build results from REAL per-action statuses (never report a failed contain as success).
     # Full logic in the .py source of truth.
     phantom.add_note(
-          container=container,
-          title="IdP breach - bulk quarantine results",
-          content="Per-action success/failure counts for add-to-group, lock, and blank push.",
-          note_type="general",
-      )
+        container=container,
+        title="IdP breach - bulk quarantine results",
+        content="Per-action success/failure counts for add-to-group, lock, and blank push.",
+        note_type="general",
+    )
 
     ################################################################################
     ## Custom Code End

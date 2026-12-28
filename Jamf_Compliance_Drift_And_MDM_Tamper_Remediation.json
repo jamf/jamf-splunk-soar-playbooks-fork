@@ -510,7 +510,7 @@
                     "errors": {},
                     "id": "14",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"Compliance drift - no device found\",\n          content=(\n              \"No Jamf device matched the serial from the event. \"\n              \"Playbook stopped; no correction or containment was attempted. \"\n              \"Verify the serial and re-run. \"\n          ),\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"Compliance drift - no device found\",\n        content=(\n            \"No Jamf device matched the serial from the event. \"\n            \"Playbook stopped; no correction or containment was attempted. \"\n            \"Verify the serial and re-run. \"\n        ),\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 900,
                     "y": 2672
@@ -534,7 +534,7 @@
                     "errors": {},
                     "id": "15",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"Compliance drift - no containment taken\",\n          content=(\n              \"The device is COMPLIANT, its state is UNKNOWN/None, there was no compliance data, \"\n              \"or the compliance read failed (e.g. 403). No containment was taken. \"\n              \"Open a manual review if drift is still suspected. \"\n          ),\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"Compliance drift - no containment taken\",\n        content=(\n            \"The device is COMPLIANT, its state is UNKNOWN/None, there was no compliance data, \"\n            \"or the compliance read failed (e.g. 403). No containment was taken. \"\n            \"Open a manual review if drift is still suspected. \"\n        ),\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 1240,
                     "y": 2672
@@ -617,7 +617,7 @@
                     "errors": {},
                     "id": "17",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"Compliance drift - containment did not succeed\",\n          content=(\n              \"Quarantine and/or lock did not report success (a failure, or a queued MDM command \"\n              \"on an offline device). The device may be UNCONTAINED. \"\n              \"Manual review required before any wipe; wipe prompt was NOT shown. \"\n          ),\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"Compliance drift - containment did not succeed\",\n        content=(\n            \"Quarantine and/or lock did not report success (a failure, or a queued MDM command \"\n            \"on an offline device). The device may be UNCONTAINED. \"\n            \"Manual review required before any wipe; wipe prompt was NOT shown. \"\n        ),\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 1580,
                     "y": 2672
@@ -641,7 +641,7 @@
                     "errors": {},
                     "id": "18",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"Compliance drift - wipe NOT approved\",\n          content=(\n              \"The analyst declined the wipe, or the approval prompt timed out. \"\n              \"The device remains quarantined + locked; no erase was performed. \"\n              \"Follow up manually. \"\n          ),\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"Compliance drift - wipe NOT approved\",\n        content=(\n            \"The analyst declined the wipe, or the approval prompt timed out. \"\n            \"The device remains quarantined + locked; no erase was performed. \"\n            \"Follow up manually. \"\n        ),\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 1920,
                     "y": 2672
@@ -665,7 +665,7 @@
                     "errors": {},
                     "id": "19",
                     "type": "code",
-                    "userCode": "\n    rows = phantom.collect2(container=container, datapath=[\"wipe_device:action_result.status\", \"wipe_device:action_result.message\", \"wipe_device:action_result.parameter.device_id\"], action_results=results)\n    outcomes = [(r[2], r[0], r[1]) for r in rows if r] or [(None, None, \"no wipe result was returned\")]\n    failed = [o for o in outcomes if o[1] != \"success\"]\n\n    if not failed:\n        phantom.add_note(\n              container=container,\n              title=\"Compliance drift - ERASE command queued\",\n              content=(\n                  \"An ERASE_DEVICE MDM command was QUEUED for the device (not a confirmed erase). \"\n                  \"The device wipes on its next check-in. \"\n              ),\n              note_type=\"general\",\n          )\n    else:\n        lines = [\"- device {}: {} ({})\".format(d, s, m) for d, s, m in outcomes]\n        phantom.add_note(\n              container=container,\n              title=\"Compliance drift - ERASE command NOT queued\",\n              content=(\n                  \"The wipe action returned an error - the ERASE command was NOT queued for every device. \"\n                  \"The device is still quarantined + locked. Manual intervention required.\\n\"\n                  + \"\\n\".join(lines)\n              ),\n              note_type=\"general\",\n          )\n",
+                    "userCode": "\n    rows = phantom.collect2(\n        container=container,\n        datapath=[\n            \"wipe_device:action_result.status\",\n            \"wipe_device:action_result.message\",\n            \"wipe_device:action_result.parameter.device_id\",\n        ],\n        action_results=results,\n    )\n    outcomes = [(r[2], r[0], r[1]) for r in rows if r] or [(None, None, \"no wipe result was returned\")]\n    failed = [o for o in outcomes if o[1] != \"success\"]\n\n    if not failed:\n        phantom.add_note(\n            container=container,\n            title=\"Compliance drift - ERASE command queued\",\n            content=(\n                \"An ERASE_DEVICE MDM command was QUEUED for the device (not a confirmed erase). \"\n                \"The device wipes on its next check-in. \"\n            ),\n            note_type=\"general\",\n        )\n    else:\n        lines = [\"- device {}: {} ({})\".format(d, s, m) for d, s, m in outcomes]\n        phantom.add_note(\n            container=container,\n            title=\"Compliance drift - ERASE command NOT queued\",\n            content=(\n                \"The wipe action returned an error - the ERASE command was NOT queued for every device. \"\n                \"The device is still quarantined + locked. Manual intervention required.\\n\" + \"\\n\".join(lines)\n            ),\n            note_type=\"general\",\n        )\n",
                     "warnings": {},
                     "x": 2260,
                     "y": 2672
@@ -806,7 +806,7 @@
                     "errors": {},
                     "id": "21",
                     "type": "code",
-                    "userCode": "\n    phantom.add_note(\n          container=container,\n          title=\"Compliance drift - no serial on artifact\",\n          content=(\n              \"The triggering artifact carried no serialNumber, so no device could be resolved. \"\n              \"Playbook stopped; nothing was attempted. Map the event's serial to cef.serialNumber. \"\n          ),\n          note_type=\"general\",\n      )\n\n",
+                    "userCode": "\n    phantom.add_note(\n        container=container,\n        title=\"Compliance drift - no serial on artifact\",\n        content=(\n            \"The triggering artifact carried no serialNumber, so no device could be resolved. \"\n            \"Playbook stopped; nothing was attempted. Map the event's serial to cef.serialNumber. \"\n        ),\n        note_type=\"general\",\n    )\n\n",
                     "warnings": {},
                     "x": 2600,
                     "y": 2672

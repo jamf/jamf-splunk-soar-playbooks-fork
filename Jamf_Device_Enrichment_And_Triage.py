@@ -72,7 +72,7 @@ def note_enrichment_summary(action=None, success=None, container=None, results=N
     ## Custom Code Start
     ################################################################################
 
-     # flatten whatever nesting collect2 produced into one clean string
+    # flatten whatever nesting collect2 produced into one clean string
     def _flat(x):
         out = []
         if isinstance(x, (list, tuple)):
@@ -132,8 +132,8 @@ def run_device_enrichment(action=None, success=None, container=None, results=Non
     ## Custom Code End
     ################################################################################
 
-    # call playbook "jamf-soar-playbooks/Jamf_Device_Enrichment_Input", returns the playbook_run_id
-    playbook_run_id = phantom.playbook("jamf-soar-playbooks/Jamf_Device_Enrichment_Input", container=container, name="run_device_enrichment", callback=note_enrichment_summary, inputs=inputs)
+    # call playbook "community/Jamf_Device_Enrichment_Input", returns the playbook_run_id
+    playbook_run_id = phantom.playbook("community/Jamf_Device_Enrichment_Input", container=container, name="run_device_enrichment", callback=note_enrichment_summary, inputs=inputs)
 
     return
 

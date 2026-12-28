@@ -138,30 +138,40 @@ def note_lookup_failed(action=None, success=None, container=None, results=None, 
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=["find_device_by_serial:action_result.status", "find_device_by_serial:action_result.summary.skipped"], action_results=results)
+    rows = phantom.collect2(
+        container=container,
+        datapath=["find_device_by_serial:action_result.status", "find_device_by_serial:action_result.summary.skipped"],
+        action_results=results,
+    )
     lookup_status = rows[0][0] if rows and rows[0] else None
     skipped = rows[0][1] if rows and len(rows[0]) > 1 else None
 
     if lookup_status != "success":
         title = "Lost or Stolen Device - device lookup FAILED"
-        content = ("The 'get device by serial' lookup did not succeed (status: {}). "
-                     "No device was resolved and no actions were taken. This usually means a "
-                     "Jamf asset / credential / privilege problem, NOT a wrong serial - check "
-                     "the asset config and API role, then re-run.".format(lookup_status))
+        content = (
+            "The 'get device by serial' lookup did not succeed (status: {}). "
+            "No device was resolved and no actions were taken. This usually means a "
+            "Jamf asset / credential / privilege problem, NOT a wrong serial - check "
+            "the asset config and API role, then re-run.".format(lookup_status)
+        )
     elif skipped:
         # get device by serial is best-effort across computer + mobile: it returns success even
         # when one platform was SKIPPED for auth/privilege (recorded in summary.skipped). Do NOT
         # report that as a clean "no device matched" - the lost/stolen device may be on the
         # skipped platform and is NOT contained.
         title = "Lost or Stolen Device - device lookup PARTIALLY failed (a platform was skipped)"
-        content = ("The lookup succeeded on one platform but SKIPPED another due to a read/privilege "
-                     "error ({}), and no device matched on the platform that WAS read. The lost/stolen "
-                     "device may be on the SKIPPED platform and is NOT contained. Grant the API role "
-                     "read access to the skipped platform, then re-run - do not assume the serial is wrong.".format(skipped))
+        content = (
+            "The lookup succeeded on one platform but SKIPPED another due to a read/privilege "
+            "error ({}), and no device matched on the platform that WAS read. The lost/stolen "
+            "device may be on the SKIPPED platform and is NOT contained. Grant the API role "
+            "read access to the skipped platform, then re-run - do not assume the serial is wrong.".format(skipped)
+        )
     else:
         title = "Lost or Stolen Device - no device matched"
-        content = ("No Jamf device matched the provided serial number (both platforms were read). "
-                     "No actions were taken. Verify the serial is correct and re-run.")
+        content = (
+            "No Jamf device matched the provided serial number (both platforms were read). "
+            "No actions were taken. Verify the serial is correct and re-run."
+        )
 
     phantom.add_note(container=container, title=title, content=content, note_type="general")
     ################################################################################
@@ -255,8 +265,18 @@ def note_mobile_containment(action=None, success=None, container=None, results=N
     ## Custom Code Start
     ################################################################################
 
-    dev = phantom.collect2(container=container, datapath=["find_device_by_serial:action_result.data.*.id", "find_device_by_serial:action_result.data.*.serial_number", "find_device_by_serial:action_result.data.*.type"], action_results=results)
-    lm = phantom.collect2(container=container, datapath=["enable_lost_mode:action_result.status"], action_results=results)
+    dev = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_device_by_serial:action_result.data.*.id",
+            "find_device_by_serial:action_result.data.*.serial_number",
+            "find_device_by_serial:action_result.data.*.type",
+        ],
+        action_results=results,
+    )
+    lm = phantom.collect2(
+        container=container, datapath=["enable_lost_mode:action_result.status"], action_results=results
+    )
 
     matched = [d for d in dev if d and d[0] is not None]
     lost_status = lm[0][0] if lm and lm[0] else None
@@ -266,7 +286,11 @@ def note_mobile_containment(action=None, success=None, container=None, results=N
     # scope truthfulness: a serial should match one device, but enumerate ALL matches so the
     # analyst sees the full blast radius before approving (containment + wipe act on every match).
     if len(matched) > 1:
-        lines.append("WARNING: {} devices matched this serial - ALL are contained and ALL will be wiped if approved. Review every device below before approving.".format(len(matched)))
+        lines.append(
+            "WARNING: {} devices matched this serial - ALL are contained and ALL will be wiped if approved. Review every device below before approving.".format(
+                len(matched)
+            )
+        )
     for d in matched:
         serial = d[1] if len(d) > 1 else None
         dtype = d[2] if len(d) > 2 else None
@@ -274,10 +298,17 @@ def note_mobile_containment(action=None, success=None, container=None, results=N
     lines.append("- Enable Lost Mode - MDM command status: {}".format(lost_status))
     if lost_status != "success":
         lines.append("WARNING: Enable Lost Mode did not succeed - review before approving a wipe.")
-    lines.append("MDM commands are QUEUED and apply when the device next checks in - containment is not guaranteed instant.")
+    lines.append(
+        "MDM commands are QUEUED and apply when the device next checks in - containment is not guaranteed instant."
+    )
     lines.append("An analyst approval is required before any wipe (irreversible).")
 
-    phantom.add_note(container=container, title="Lost or Stolen Device - containment outcomes (mobile)", content="\n".join(lines), note_type="general")
+    phantom.add_note(
+        container=container,
+        title="Lost or Stolen Device - containment outcomes (mobile)",
+        content="\n".join(lines),
+        note_type="general",
+    )
     ################################################################################
     ## Custom Code End
     ################################################################################
@@ -414,8 +445,12 @@ def note_mobile_wipe_declined(action=None, success=None, container=None, results
     ## Custom Code Start
     ################################################################################
 
-    resp = phantom.collect2(container=container, datapath=["approve_mobile_wipe:action_result.summary.responses.0"], action_results=results)
-    lm = phantom.collect2(container=container, datapath=["enable_lost_mode:action_result.status"], action_results=results)
+    resp = phantom.collect2(
+        container=container, datapath=["approve_mobile_wipe:action_result.summary.responses.0"], action_results=results
+    )
+    lm = phantom.collect2(
+        container=container, datapath=["enable_lost_mode:action_result.status"], action_results=results
+    )
     answer = resp[0][0] if resp and resp[0] else None
     lost_status = lm[0][0] if lm and lm[0] else None
 
@@ -423,16 +458,23 @@ def note_mobile_wipe_declined(action=None, success=None, container=None, results
     if lost_status == "success":
         contained = "the device remains in Lost Mode (queued)"
     else:
-        contained = "WARNING: Lost Mode was NOT successfully enabled ({}) - the device may NOT be contained, follow up".format(lost_status)
+        contained = (
+            "WARNING: Lost Mode was NOT successfully enabled ({}) - the device may NOT be contained, follow up".format(
+                lost_status
+            )
+        )
 
     if answer in (None, ""):
         title = "Lost or Stolen Device - wipe prompt timed out (mobile)"
-        content = ("The wipe approval prompt timed out with no response (treated as no-wipe). "
-                     "No erase was performed; {}. Re-run if a wipe is still required.".format(contained))
+        content = (
+            "The wipe approval prompt timed out with no response (treated as no-wipe). "
+            "No erase was performed; {}. Re-run if a wipe is still required.".format(contained)
+        )
     else:
         title = "Lost or Stolen Device - wipe denied (mobile)"
-        content = ("The analyst declined the wipe at the approval prompt. "
-                     "No erase was performed; {}.".format(contained))
+        content = "The analyst declined the wipe at the approval prompt. " "No erase was performed; {}.".format(
+            contained
+        )
 
     phantom.add_note(container=container, title=title, content=content, note_type="general")
     ################################################################################
@@ -456,7 +498,15 @@ def note_computer_containment(action=None, success=None, container=None, results
     ## Custom Code Start
     ################################################################################
 
-    dev = phantom.collect2(container=container, datapath=["find_device_by_serial:action_result.data.*.id", "find_device_by_serial:action_result.data.*.serial_number", "find_device_by_serial:action_result.data.*.type"], action_results=results)
+    dev = phantom.collect2(
+        container=container,
+        datapath=[
+            "find_device_by_serial:action_result.data.*.id",
+            "find_device_by_serial:action_result.data.*.serial_number",
+            "find_device_by_serial:action_result.data.*.type",
+        ],
+        action_results=results,
+    )
     lk = phantom.collect2(container=container, datapath=["lock_computer:action_result.status"], action_results=results)
 
     matched = [d for d in dev if d and d[0] is not None]
@@ -467,7 +517,11 @@ def note_computer_containment(action=None, success=None, container=None, results
     # scope truthfulness: enumerate ALL matches so the analyst sees the full blast radius
     # before approving (containment + wipe act on every match).
     if len(matched) > 1:
-        lines.append("WARNING: {} devices matched this serial - ALL are contained and ALL will be wiped if approved. Review every device below before approving.".format(len(matched)))
+        lines.append(
+            "WARNING: {} devices matched this serial - ALL are contained and ALL will be wiped if approved. Review every device below before approving.".format(
+                len(matched)
+            )
+        )
     for d in matched:
         serial = d[1] if len(d) > 1 else None
         dtype = d[2] if len(d) > 2 else None
@@ -475,10 +529,17 @@ def note_computer_containment(action=None, success=None, container=None, results
     lines.append("- Lock device - MDM command status: {}".format(lock_status))
     if lock_status != "success":
         lines.append("WARNING: Lock device did not succeed - review before approving a wipe.")
-    lines.append("MDM commands are QUEUED and apply when the device next checks in - containment is not guaranteed instant.")
+    lines.append(
+        "MDM commands are QUEUED and apply when the device next checks in - containment is not guaranteed instant."
+    )
     lines.append("An analyst approval is required before any wipe (irreversible).")
 
-    phantom.add_note(container=container, title="Lost or Stolen Device - containment outcomes (computer)", content="\n".join(lines), note_type="general")
+    phantom.add_note(
+        container=container,
+        title="Lost or Stolen Device - containment outcomes (computer)",
+        content="\n".join(lines),
+        note_type="general",
+    )
     ################################################################################
     ## Custom Code End
     ################################################################################
@@ -615,7 +676,11 @@ def note_computer_wipe_declined(action=None, success=None, container=None, resul
     ## Custom Code Start
     ################################################################################
 
-    resp = phantom.collect2(container=container, datapath=["approve_computer_wipe:action_result.summary.responses.0"], action_results=results)
+    resp = phantom.collect2(
+        container=container,
+        datapath=["approve_computer_wipe:action_result.summary.responses.0"],
+        action_results=results,
+    )
     lk = phantom.collect2(container=container, datapath=["lock_computer:action_result.status"], action_results=results)
     answer = resp[0][0] if resp and resp[0] else None
     lock_status = lk[0][0] if lk and lk[0] else None
@@ -624,16 +689,21 @@ def note_computer_wipe_declined(action=None, success=None, container=None, resul
     if lock_status == "success":
         contained = "the device remains locked (queued)"
     else:
-        contained = "WARNING: the lock did NOT succeed ({}) - the device may NOT be contained, follow up".format(lock_status)
+        contained = "WARNING: the lock did NOT succeed ({}) - the device may NOT be contained, follow up".format(
+            lock_status
+        )
 
     if answer in (None, ""):
         title = "Lost or Stolen Device - wipe prompt timed out (computer)"
-        content = ("The wipe approval prompt timed out with no response (treated as no-wipe). "
-                     "No erase was performed; {}. Re-run if a wipe is still required.".format(contained))
+        content = (
+            "The wipe approval prompt timed out with no response (treated as no-wipe). "
+            "No erase was performed; {}. Re-run if a wipe is still required.".format(contained)
+        )
     else:
         title = "Lost or Stolen Device - wipe denied (computer)"
-        content = ("The analyst declined the wipe at the approval prompt. "
-                     "No erase was performed; {}.".format(contained))
+        content = "The analyst declined the wipe at the approval prompt. " "No erase was performed; {}.".format(
+            contained
+        )
 
     phantom.add_note(container=container, title=title, content=content, note_type="general")
     ################################################################################
@@ -688,12 +758,16 @@ def note_no_serial(action=None, success=None, container=None, results=None, hand
     ## Custom Code Start
     ################################################################################
 
-    phantom.add_note(container=container,
+    phantom.add_note(
+        container=container,
         title="Lost or Stolen Device - no serial on the event",
-        content=("The triggering event has no serial (artifact:*.cef.serialNumber is empty), so no device could be "
-                 "resolved and no actions were taken. Add the device serial to the event and re-run - this is a "
-                 "missing-input condition, NOT a Jamf asset / credential / privilege problem."),
-        note_type="general")
+        content=(
+            "The triggering event has no serial (artifact:*.cef.serialNumber is empty), so no device could be "
+            "resolved and no actions were taken. Add the device serial to the event and re-run - this is a "
+            "missing-input condition, NOT a Jamf asset / credential / privilege problem."
+        ),
+        note_type="general",
+    )
     ################################################################################
     ## Custom Code End
     ################################################################################
@@ -716,25 +790,41 @@ def note_mobile_wipe_outcome(action=None, success=None, container=None, results=
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=["wipe_mobile_device:action_result.status", "wipe_mobile_device:action_result.message", "wipe_mobile_device:action_result.parameter.device_id"], action_results=results)
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "wipe_mobile_device:action_result.status",
+            "wipe_mobile_device:action_result.message",
+            "wipe_mobile_device:action_result.parameter.device_id",
+        ],
+        action_results=results,
+    )
     outcomes = [(r[2], r[0], r[1]) for r in rows if r] or [(None, None, "no wipe result was returned")]
     failed = [o for o in outcomes if o[1] != "success"]
 
     if not failed:
-        phantom.add_note(container=container,
+        phantom.add_note(
+            container=container,
             title="Lost or Stolen Device - wipe QUEUED (mobile)",
-            content=("The remote WIPE (erase) was approved and the command was accepted / QUEUED for the mobile device. "
-                     "MDM commands are queued and apply when the device next checks in - QUEUED is not confirmed-erased. "
-                     "Track completion in the device's Jamf command history."),
-            note_type="general")
+            content=(
+                "The remote WIPE (erase) was approved and the command was accepted / QUEUED for the mobile device. "
+                "MDM commands are queued and apply when the device next checks in - QUEUED is not confirmed-erased. "
+                "Track completion in the device's Jamf command history."
+            ),
+            note_type="general",
+        )
     else:
         lines = ["- device {}: {} ({})".format(d, s, m) for d, s, m in outcomes]
-        phantom.add_note(container=container,
+        phantom.add_note(
+            container=container,
             title="Lost or Stolen Device - wipe FAILED / NOT queued (mobile)",
-            content=("The remote WIPE was approved but did NOT queue for every device. A device whose wipe did not queue is NOT being "
-                     "erased and still holds data - investigate (enrollment / supervision / privilege / device state) and re-run.\n"
-                     + "\n".join(lines)),
-            note_type="general")
+            content=(
+                "The remote WIPE was approved but did NOT queue for every device. A device whose wipe did not queue is NOT being "
+                "erased and still holds data - investigate (enrollment / supervision / privilege / device state) and re-run.\n"
+                + "\n".join(lines)
+            ),
+            note_type="general",
+        )
     ################################################################################
     ## Custom Code End
     ################################################################################
@@ -757,25 +847,41 @@ def note_computer_wipe_outcome(action=None, success=None, container=None, result
     ## Custom Code Start
     ################################################################################
 
-    rows = phantom.collect2(container=container, datapath=["wipe_computer:action_result.status", "wipe_computer:action_result.message", "wipe_computer:action_result.parameter.device_id"], action_results=results)
+    rows = phantom.collect2(
+        container=container,
+        datapath=[
+            "wipe_computer:action_result.status",
+            "wipe_computer:action_result.message",
+            "wipe_computer:action_result.parameter.device_id",
+        ],
+        action_results=results,
+    )
     outcomes = [(r[2], r[0], r[1]) for r in rows if r] or [(None, None, "no wipe result was returned")]
     failed = [o for o in outcomes if o[1] != "success"]
 
     if not failed:
-        phantom.add_note(container=container,
+        phantom.add_note(
+            container=container,
             title="Lost or Stolen Device - wipe QUEUED (computer)",
-            content=("The remote WIPE (erase) was approved and the command was accepted / QUEUED for the computer device. "
-                     "MDM commands are queued and apply when the device next checks in - QUEUED is not confirmed-erased. "
-                     "Track completion in the device's Jamf command history."),
-            note_type="general")
+            content=(
+                "The remote WIPE (erase) was approved and the command was accepted / QUEUED for the computer device. "
+                "MDM commands are queued and apply when the device next checks in - QUEUED is not confirmed-erased. "
+                "Track completion in the device's Jamf command history."
+            ),
+            note_type="general",
+        )
     else:
         lines = ["- device {}: {} ({})".format(d, s, m) for d, s, m in outcomes]
-        phantom.add_note(container=container,
+        phantom.add_note(
+            container=container,
             title="Lost or Stolen Device - wipe FAILED / NOT queued (computer)",
-            content=("The remote WIPE was approved but did NOT queue for every device. A device whose wipe did not queue is NOT being "
-                     "erased and still holds data - investigate (enrollment / supervision / privilege / device state) and re-run.\n"
-                     + "\n".join(lines)),
-            note_type="general")
+            content=(
+                "The remote WIPE was approved but did NOT queue for every device. A device whose wipe did not queue is NOT being "
+                "erased and still holds data - investigate (enrollment / supervision / privilege / device state) and re-run.\n"
+                + "\n".join(lines)
+            ),
+            note_type="general",
+        )
     ################################################################################
     ## Custom Code End
     ################################################################################
