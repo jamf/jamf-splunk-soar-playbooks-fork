@@ -4,9 +4,9 @@
 #
 #    pip-compile --no-emit-index-url
 #
-astroid==3.3.8
+astroid==4.0.4
     # via pylint
-black==26.3.1
+black==26.10.1
     # via sadlc-testing (pyproject.toml)
 click==8.1.7
     # via
@@ -35,7 +35,7 @@ mypy-extensions==1.0.0
     # via black
 packaging==24.1
     # via black
-pathspec==0.12.1
+pathspec==1.1.1
     # via
     #   black
     #   robotframework-tidy
@@ -45,8 +45,10 @@ platformdirs==4.2.2
     #   pylint
 pygments==2.20.0
     # via rich
-pylint==3.3.3
+pylint==4.0.9
     # via sadlc-testing (pyproject.toml)
+pytokens==0.4.1
+    # via black
 rich==13.7.1
     # via rich-click
 rich-click==1.7.3
@@ -55,18 +57,11 @@ robotframework==7.0.1
     # via
     #   robotframework-tidy
     #   sadlc-testing (pyproject.toml)
-robotframework-tidy==4.13.0
+robotframework-tidy==4.18.0
     # via sadlc-testing (pyproject.toml)
 tomli==2.0.1
-    # via
-    #   black
-    #   pylint
-    #   robotframework-tidy
+    # via robotframework-tidy
 tomlkit==0.13.2
     # via pylint
 typing-extensions==4.12.2
-    # via
-    #   astroid
-    #   black
-    #   pylint
-    #   rich-click
+    # via rich-click
